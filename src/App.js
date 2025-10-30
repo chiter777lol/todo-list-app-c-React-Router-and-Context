@@ -1,13 +1,13 @@
-import React from 'react'
-import TodoList from './components/TodoList';
+import React from 'react';
+import TodoListFirebase from './components/TodoListFirebase';
 import './App.css';
 
 function App() {
   return (
     <div className="App">
       <div className="container">
-				<h1> Todo List</h1>
-				<TodoList/>
+        <h1>Todo List (Firebase)</h1>
+        <TodoListFirebase />
       </div>
     </div>
   );
