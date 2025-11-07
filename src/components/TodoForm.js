@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
+import { useTodo } from '../context/TodoContext';
 
-const TodoForm = ({ onAdd }) => {
+const TodoForm = () => {
   const [title, setTitle] = useState('');
+  const { addTodo } = useTodo();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (title.trim()) {
-      onAdd(title.trim());
-      setTitle('');
+      try {
+        await addTodo(title.trim());
+        setTitle('');
+      } catch (err) {
+        // Ошибка уже обработана в Context
+      }
     }
   };
 

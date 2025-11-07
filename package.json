@@ -20,11 +20,10 @@
     "eslint-plugin-prettier": "^5.5.4",
     "prettier": "^3.6.2"
   },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+"scripts": {
+    "server": "json-server --watch db.json --port 3001",
+    "dev": "react-scripts start",
+    "start": "npm run server & npm run dev"
   },
   "eslintConfig": {
     "extends": [

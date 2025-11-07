@@ -1,68 +1,46 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useTodo } from '../context/TodoContext';
 import TodoItem from './TodoItem';
 import TodoForm from './TodoForm';
 import SearchBar from './SearchBar';
 
-const API_URL = 'http://localhost:3001/todos';
-
 const TodoList = () => {
-  const [todos, setTodos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { todos, loading, error, fetchTodos, clearError } = useTodo();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortAlphabetical, setSortAlphabetical] = useState(false);
-
-  const fetchTodos = useCallback(async () => {
-    try {
-      const response = await fetch(API_URL);
-      if (!response.ok) throw new Error('Ошибка загрузки задач');
-      const data = await response.json();
-      setTodos(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     fetchTodos();
   }, [fetchTodos]);
 
-  const addTodo = async (title) => {
-    try {
-      const newTodo = {
-        title,
-        completed: false,
-        createdAt: new Date().toISOString()
-      };
-
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newTodo),
-      });
-
-      if (!response.ok) throw new Error('Ошибка добавления задачи');
-      const createdTodo = await response.json();
-      setTodos(prev => [...prev, createdTodo]);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
+  // Фильтрация и сортировка
   const filteredAndSortedTodos = todos
-    .filter(todo => todo.title.toLowerCase().includes(searchTerm.toLowerCase()))
-    .sort((a, b) => sortAlphabetical ? a.title.localeCompare(b.title) : new Date(b.createdAt) - new Date(a.createdAt));
+    .filter(todo =>
+      todo.title.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortAlphabetical) {
+        return a.title.localeCompare(b.title);
+      }
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
 
-  if (loading) return <div className="loading">Загрузка...</div>;
+  if (loading) {
+    return (
+      <div className="loading">
+        <div className="spinner">⏳</div>
+        Загрузка задач...
+      </div>
+    );
+  }
 
   return (
     <div className="todo-list-container">
       <div className="controls">
-        <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+        <SearchBar
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+        />
         <button
           className={`sort-btn ${sortAlphabetical ? 'active' : ''}`}
           onClick={() => setSortAlphabetical(!sortAlphabetical)}
@@ -71,12 +49,14 @@ const TodoList = () => {
         </button>
       </div>
 
-      <TodoForm onAdd={addTodo} />
+      <TodoForm />
 
       {error && (
         <div className="error">
           {error}
-          <button onClick={() => setError(null)} className="error-close">×</button>
+          <button onClick={clearError} className="error-close">
+            ×
+          </button>
         </div>
       )}
 
@@ -86,11 +66,24 @@ const TodoList = () => {
 
       <div className="todo-list">
         {filteredAndSortedTodos.map(todo => (
-          <TodoItem key={todo.id} todo={todo} />
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+          />
         ))}
-        {filteredAndSortedTodos.length === 0 && (
+
+        {filteredAndSortedTodos.length === 0 && !loading && (
           <div className="empty-state">
-            {searchTerm ? 'Задачи не найдены' : 'Задач пока нет'}
+            <div className="empty-icon">📝</div>
+            <h3>
+              {searchTerm ? 'Задачи не найдены' : 'Задач пока нет'}
+            </h3>
+            <p>
+              {searchTerm
+                ? 'Попробуйте изменить поисковый запрос'
+                : 'Добавьте первую задачу!'
+              }
+            </p>
           </div>
         )}
       </div>
