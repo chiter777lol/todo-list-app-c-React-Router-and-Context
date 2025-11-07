@@ -4,10 +4,7 @@ const SearchBar = ({ searchTerm, onSearchChange }) => {
   const [inputValue, setInputValue] = useState(searchTerm);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onSearchChange(inputValue);
-    }, 300);
-
+    const timer = setTimeout(() => onSearchChange(inputValue), 300);
     return () => clearTimeout(timer);
   }, [inputValue, onSearchChange]);
 
@@ -20,7 +17,6 @@ const SearchBar = ({ searchTerm, onSearchChange }) => {
         placeholder="Поиск задач..."
         className="search-input"
       />
-      <span className="search-icon">🔍</span>
     </div>
   );
 };
